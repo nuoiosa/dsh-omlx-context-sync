@@ -1,0 +1,31 @@
+{
+  "name": "@local/omlx-context-sync",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Keeps configured oMLX model context windows aligned with the local oMLX server listing.",
+  "keywords": [
+    "dsh",
+    "deepseek-harness",
+    "cordis-plugin",
+    "omlx",
+    "context-window"
+  ],
+  "license": "MIT",
+  "exports": {
+    ".": "./index.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "README.md"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}

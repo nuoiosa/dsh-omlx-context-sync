@@ -1,0 +1,6 @@
+- insert:
+    - id: omlx-context-sync
+      name: '@local/omlx-context-sync'
+      config:
+        providerId: omlx
+        entryId: llm-pi-ai
