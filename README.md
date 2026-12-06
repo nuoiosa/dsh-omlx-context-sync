@@ -2,7 +2,7 @@
 
 [English](#english) · [Русский](#русская-версия)
 
-**English:** [Why](#why) · [Behavior](#behavior) · [Configuration](#configuration) · [Install](#install) · [Limitations](#limitations)
+**English:** [Purpose](#purpose) · [Behavior](#behavior) · [Configuration](#configuration) · [Install](#install) · [Limitations](#limitations)
 
 **Русский:** [Цель](#цель) · [Поведение](#поведение) · [Настройка](#настройка) · [Установка](#установка) · [Ограничения](#ограничения)
 
@@ -13,7 +13,7 @@
 Keeps the `contextWindow` of the models configured for the oMLX provider in
 line with what the local oMLX server actually serves.
 
-### Why
+### Purpose
 
 oMLX reports each model's capacity as `max_model_len` in `GET /v1/models`.
 DSH does not read that field: a configured model without an explicit
