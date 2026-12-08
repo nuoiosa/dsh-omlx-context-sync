@@ -1,5 +1,7 @@
 # oMLX context sync
 
+[![Awesome DSH Plugin](https://beancookie.github.io/awesome-dsh-plugin/badge.svg)](https://beancookie.github.io/awesome-dsh-plugin)
+
 [English](#english) · [Русский](#русская-версия)
 
 **English:** [Purpose](#purpose) · [Behavior](#behavior) · [Configuration](#configuration) · [Install](#install) · [Limitations](#limitations)
@@ -30,6 +32,8 @@ and overflow detection use the real window.
 - Only the `contextWindow` of models already listed in the provider config is
   updated. Models are never added, and no other config fields are touched.
 - If oMLX is unreachable, the request proceeds with the current value.
+- Reported `max_model_len` values outside the sanity range
+  (default 1,024–8,000,000) are ignored — the model keeps its current window.
 
 ### Configuration
 
@@ -38,6 +42,9 @@ and overflow detection use the real window.
 | `entryId` | `llm-pi-ai` | Profile patch row that holds the provider config |
 | `providerId` | `omlx` | Provider key inside that row; also the request route filter |
 | `requestTimeoutMs` | `2000` | Listing request timeout |
+| `minContextWindow` | `1024` | Reported `max_model_len` below this is ignored |
+| `maxContextWindow` | `8000000` | Reported `max_model_len` above this is ignored |
+| `debug` | `false` | Write per-check diagnostics to `/tmp/omlx-context-sync-debug.json` |
 
 ### Install
 
@@ -89,6 +96,8 @@ oMLX сообщает о ёмкости каждой модели как `max_mo
   провайдера. Модели никогда не добавляются, другие поля конфига не
   затрагиваются.
 - Если oMLX недоступен, запрос выполняется с текущим значением.
+- Сообщённые значения `max_model_len` вне разумного диапазона (по умолчанию
+  1 024–8 000 000) игнорируются — модель сохраняет текущее окно.
 
 ### Настройка
 
@@ -97,6 +106,9 @@ oMLX сообщает о ёмкости каждой модели как `max_mo
 | `entryId` | `llm-pi-ai` | Строка патча профиля, в которой лежит конфиг провайдера |
 | `providerId` | `omlx` | Ключ провайдера внутри этой строки; он же фильтр маршрута запросов |
 | `requestTimeoutMs` | `2000` | Таймаут запроса списка моделей |
+| `minContextWindow` | `1024` | Сообщённый `max_model_len` меньше этого — игнорируется |
+| `maxContextWindow` | `8000000` | Сообщённый `max_model_len` больше этого — игнорируется |
+| `debug` | `false` | Писать диагностику каждой проверки в `/tmp/omlx-context-sync-debug.json` |
 
 ### Установка
 

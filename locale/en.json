@@ -1,6 +1,7 @@
 {
   "meta": {
     "title": "oMLX context sync",
-    "description": "Keeps the context window of configured oMLX models aligned with the max_model_len the local oMLX server reports. Polls GET /v1/models and updates the provider config through the config editor; models missing from the listing are left untouched."
+    "description": "Keeps the context window of configured oMLX models aligned with the max_model_len the local oMLX server reports. Checked right before each request (no polling); updates the provider config through the config editor; models missing from the listing are left untouched.",
+    "detail": "docs/DETAIL.md"
   }
 }

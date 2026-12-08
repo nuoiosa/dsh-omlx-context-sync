@@ -17,9 +17,11 @@ daemon) and fixes the profile config through the official config-editor API.
 | `index.js` | The plugin (zero-import ESM; `apply` + `inject`) |
 | `cordis.patch.yml` | Bundle patch: inserts the plugin row into the profile with its config |
 | `package.json` | Package manifest; `dsh.bundle.patch` points at the patch file |
-| `README.md` | User-facing behavior/config/limitations (also the GUI detail page) |
-| `locale/en.json`, `locale/ru.json` | Display names |
+| `README.md` | User-facing behavior/config/limitations |
+| `CHANGELOG.md` | Release history |
+| `locale/en.json`, `locale/ru.json` | Display names + `meta.detail` |
 | `icon.svg` | Plugin icon |
+| `docs/DETAIL.md`, `docs/preview.svg` | Discover detail page (single feature image) |
 
 ## How it plugs into DSH
 
@@ -38,7 +40,7 @@ This bundle's `cordis.patch.yml` inserts one row:
 
 The row's `config` reaches `apply(ctx, config)` verbatim.
 
-## Plugin design (v5)
+## Plugin design (v6)
 
 - **Triggers, not polling.** Two Cordis waterfall hooks:
   - `agent/pre-step` — fires before a step's call is prepared, so the request
@@ -64,6 +66,17 @@ The row's `config` reaches `apply(ctx, config)` verbatim.
   once.
 - **Never break the request.** Every check runs inside try/catch; failures
   log a warning and the request proceeds with the current value.
+- **Opt-in diagnostics.** `debug: false` by default; with `debug: true` every
+  check writes `/tmp/omlx-context-sync-debug.json` (stage, trigger, disk
+  values, listings, changes, errors).
+- **Sanity guard.** Reported `max_model_len` outside
+  `[minContextWindow, maxContextWindow]` (default 1024..8000000) never
+  reaches the profile; the model keeps its configured value and a one-time
+  warning is logged per model id.
+- **Warn-once misconfiguration.** Missing row / provider models / baseURL log
+  one actionable warning per key (`warned` Set); the set resets after any
+  successful check (`in-sync` or `edited`), so a fixed-then-broken config
+  warns again.
 
 ## Constraints you must not break
 
@@ -105,9 +118,12 @@ The row's `config` reaches `apply(ctx, config)` verbatim.
    `~/.dsh/profiles/<profile>/node_modules/@local/omlx-context-sync`).
 2. Restart DSH.
 3. Verify:
-   - `/tmp/omlx-context-sync-debug.json` — last check: `build`, `trigger`
-     (`pre-step`/`stream`), `stage` (`in-sync`/`edited`/`error`/`no-row`/...),
-     `diskModels`, `listings`, `changes`.
+   - Session log: `omlx-context-sync:` warnings (missing row/provider/baseURL,
+     implausible `max_model_len`) and `updated context window(s)` info lines.
+   - With `debug: true` in the row config: `/tmp/omlx-context-sync-debug.json`
+     — last check: `build`, `trigger` (`pre-step`/`stream`), `stage`
+     (`in-sync`/`edited`/`error`/`no-row`/...), `diskModels`, `listings`,
+     `changes`.
    - Session log: `request/context` entries show the `contextWindow` the
      adapter actually resolved per request.
 4. Control test: set a wrong `contextWindow` in the profile patch file, send
@@ -118,8 +134,11 @@ The row's `config` reaches `apply(ctx, config)` verbatim.
 
 | Symptom | Likely cause |
 | --- | --- |
-| Debug file missing / old `build` | Code changed without restart, or plugin row disabled/errored |
-| `stage: no-row` | `entryId` wrong, or the pi-ai row is not addressable in the profile |
+| Debug file missing / old `build` | Expected with `debug: false` (default since v1.1.0); otherwise code changed without restart, or the row is disabled/errored |
+| Warning: `profile row ... not found` | `entryId` wrong — the warning lists the rows actually available |
+| Warning: `has no providers[...].models` | `providerId`/`entryId` mismatch, or the provider config is not in the patch row |
+| Warning: `ignoring implausible max_model_len` | Server reported an out-of-range value; widen `minContextWindow`/`maxContextWindow` only if intentional |
+| `stage: no-row` (debug) | `entryId` wrong, or the pi-ai row is not addressable in the profile |
 | `stage: no-provider` | Provider config not in the profile patch row (`override` empty) |
 | `stage: error` with fetch failure | oMLX unreachable; requests proceed with current values |
 | `stage: edited` but value reverts | Another writer (GUI/user) overwrote; check who edited |
@@ -148,5 +167,7 @@ The row's `config` reaches `apply(ctx, config)` verbatim.
 - Only the pi-ai provider row named by `entryId` is supported.
 - Models missing from the oMLX listing keep their configured value; new
   models are never added.
+- Sanity guard: reported limits outside `[minContextWindow, maxContextWindow]`
+  (default 1024..8000000) are ignored rather than written to the profile.
 - oMLX reloads the model when `max_model_len` changes; requests during the
   reload get HTTP 409 from the server (not a plugin failure).

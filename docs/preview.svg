@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="300" viewBox="0 0 640 300">
+  <!-- server node -->
+  <rect x="56" y="86" width="170" height="128" rx="18" fill="#4C7EF3"/>
+  <rect x="80" y="110" width="122" height="14" rx="7" fill="#A9C4FF"/>
+  <rect x="80" y="138" width="122" height="14" rx="7" fill="#A9C4FF"/>
+  <rect x="80" y="166" width="86" height="14" rx="7" fill="#A9C4FF"/>
+  <circle cx="196" cy="173" r="7" fill="#DCE7FF"/>
+  <!-- config node -->
+  <path d="M414 86 h122 l48 48 v80 a18 18 0 0 1 -18 18 h-152 a18 18 0 0 1 -18 -18 v-110 a18 18 0 0 1 18 -18 z" fill="#64748B"/>
+  <path d="M536 86 l48 48 h-48 z" fill="#94A3B8"/>
+  <rect x="436" y="158" width="120" height="12" rx="6" fill="#CBD5E1"/>
+  <rect x="436" y="182" width="120" height="12" rx="6" fill="#CBD5E1"/>
+  <rect x="436" y="206" width="76" height="12" rx="6" fill="#CBD5E1"/>
+  <!-- sync arrows -->
+  <path d="M250 118 C 300 96, 340 96, 390 118" fill="none" stroke="#94A3B8" stroke-width="10" stroke-linecap="round"/>
+  <polygon points="386,106 412,118 386,130" fill="#94A3B8"/>
+  <path d="M390 182 C 340 204, 300 204, 250 182" fill="none" stroke="#94A3B8" stroke-width="10" stroke-linecap="round"/>
+  <polygon points="254,170 228,182 254,194" fill="#94A3B8"/>
+  <!-- sync check -->
+  <circle cx="320" cy="150" r="24" fill="#34A853"/>
+  <path d="M309 150 l8 8 l15 -16" fill="none" stroke="#E6F4EA" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

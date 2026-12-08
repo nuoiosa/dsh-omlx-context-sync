@@ -16,13 +16,16 @@
  * `configuration()` view (fresh, independent of Loader in-memory state);
  * updates go through `edit()`, which re-reconciles from disk, validates,
  * writes atomically, and restarts only the provider fiber. Models missing
- * from the listing are never touched, and no model is added.
+ * from the listing are never touched, and no model is added. Reported
+ * `max_model_len` values outside [minContextWindow, maxContextWindow] never
+ * reach the profile (sanity guard).
  *
  * Zero imports by design: a linked local bundle must not rely on resolving
  * @deepseek-ai packages from the workspace, so everything here runs on
  * injected services (configEditor) and Node globals (fetch).
  *
- * Debug build v5: writes diagnostics to /tmp/omlx-context-sync-debug.json.
+ * v6: diagnostics are opt-in — set `debug: true` in the row config to write
+ * per-check diagnostics to /tmp/omlx-context-sync-debug.json.
  */
 
 const DEFAULTS = {
@@ -32,6 +35,12 @@ const DEFAULTS = {
   providerId: 'omlx',
   /** Milliseconds before a listing request is abandoned (localhost: generous). */
   requestTimeoutMs: 2000,
+  /** Write per-check diagnostics to /tmp/omlx-context-sync-debug.json. */
+  debug: false,
+  /** Sanity guard: reported max_model_len below this is ignored. */
+  minContextWindow: 1024,
+  /** Sanity guard: reported max_model_len above this is ignored. */
+  maxContextWindow: 8000000,
 }
 
 const DEBUG_FILE = '/tmp/omlx-context-sync-debug.json'
@@ -58,7 +67,7 @@ function log(ctx, level, message) {
   }
 }
 
-async function fetchListings(baseURL, timeoutMs) {
+async function fetchListings(baseURL, timeoutMs, minContext, maxContext, warn) {
   const url = String(baseURL).replace(/\/+$/, '') + '/models'
   const response = await fetch(url, { signal: AbortSignal.timeout(timeoutMs) })
   if (!response.ok) throw new Error('listing request failed with HTTP ' + response.status)
@@ -68,7 +77,14 @@ async function fetchListings(baseURL, timeoutMs) {
   for (const row of rows) {
     if (!row || typeof row.id !== 'string' || row.id.length === 0) continue
     const length = row.max_model_len
-    if (Number.isInteger(length) && length > 0) listings.set(row.id, length)
+    if (!Number.isInteger(length) || length <= 0) continue
+    if (length < minContext || length > maxContext) {
+      // Implausible values never reach the profile; the model keeps its
+      // configured window until the server reports a sane one.
+      warn(`guard:${row.id}`, `ignoring implausible max_model_len ${length} for model "${row.id}" (allowed ${minContext}..${maxContext})`)
+      continue
+    }
+    listings.set(row.id, length)
   }
   return listings
 }
@@ -81,19 +97,28 @@ export function apply(ctx, config) {
   /** Timestamp of the last completed check; errors back off longer. */
   let lastDone = 0
   let lastErrored = false
+  /** Diagnostics are opt-in (debug defaults to false). */
+  const debugWrite = cfg.debug === true ? writeDebug : async () => {}
+  /** Misconfiguration warnings fire once per key until a check succeeds. */
+  const warned = new Set()
+  const warnOnce = (key, message) => {
+    if (warned.has(key)) return
+    warned.add(key)
+    log(ctx, 'warn', message)
+  }
 
-  void writeDebug({ stage: 'apply', cfg, build: 'v5' })
+  void debugWrite({ stage: 'apply', cfg, build: 'v6' })
 
   const shouldSkip = () => Date.now() - lastDone < (lastErrored ? 5000 : 2000)
 
   const runSync = async (trigger) => {
     checks += 1
-    const diag = { stage: 'check', check: checks, build: 'v5', trigger, cfg }
+    const diag = { stage: 'check', check: checks, build: 'v6', trigger, cfg }
     let errored = false
     try {
       const editor = ctx.get('configEditor')
       if (editor === undefined) {
-        await writeDebug({ ...diag, stage: 'no-editor' })
+        await debugWrite({ ...diag, stage: 'no-editor' })
         return
       }
       // Disk-fresh view: configuration() re-reads the profile directory and
@@ -101,22 +126,26 @@ export function apply(ctx, config) {
       const rows = editor.configuration()
       const row = rows.find(candidate => candidate.entry?.options?.id === cfg.entryId)
       if (row === undefined) {
-        await writeDebug({ ...diag, stage: 'no-row', rowIds: rows.map(candidate => candidate.entry?.options?.id).filter(Boolean) })
+        const rowIds = rows.map(candidate => candidate.entry?.options?.id).filter(Boolean)
+        await debugWrite({ ...diag, stage: 'no-row', rowIds })
+        warnOnce('no-row', `profile row "${cfg.entryId}" not found — check the entryId config (available rows: ${rowIds.slice(0, 8).join(', ') || 'none'})`)
         return
       }
       const provider = row.override?.providers?.[cfg.providerId]
       if (provider === undefined || !Array.isArray(provider.models)) {
-        await writeDebug({ ...diag, stage: 'no-provider', overrideKeys: Object.keys(row.override ?? {}) })
+        await debugWrite({ ...diag, stage: 'no-provider', overrideKeys: Object.keys(row.override ?? {}) })
+        warnOnce('no-provider', `row "${cfg.entryId}" has no providers["${cfg.providerId}"].models — check the providerId/entryId config`)
         return
       }
       diag.diskModels = provider.models.map(model => ({ id: model?.id, contextWindow: model?.contextWindow }))
       const baseURL = provider.baseURL ?? provider.baseUrl
       if (typeof baseURL !== 'string' || baseURL.length === 0) {
-        await writeDebug({ ...diag, stage: 'no-baseurl' })
+        await debugWrite({ ...diag, stage: 'no-baseurl' })
+        warnOnce('no-baseurl', `provider "${cfg.providerId}" has no baseURL — cannot fetch the model listing`)
         return
       }
       diag.baseURL = baseURL
-      const listings = await fetchListings(baseURL, cfg.requestTimeoutMs)
+      const listings = await fetchListings(baseURL, cfg.requestTimeoutMs, cfg.minContextWindow, cfg.maxContextWindow, warnOnce)
       diag.listings = Object.fromEntries(listings)
       const changes = []
       for (const model of provider.models) {
@@ -128,7 +157,8 @@ export function apply(ctx, config) {
       }
       diag.changes = changes
       if (changes.length === 0) {
-        await writeDebug({ ...diag, stage: 'in-sync' })
+        warned.clear()
+        await debugWrite({ ...diag, stage: 'in-sync' })
         return
       }
       const change = (current) => {
@@ -163,13 +193,14 @@ export function apply(ctx, config) {
         await editor.edit(row2.entry, change)
       }
       diag.stage = 'edited'
-      await writeDebug(diag)
+      warned.clear()
+      await debugWrite(diag)
       log(ctx, 'info', `updated context window(s): ${changes.join('; ')}`)
     } catch (error) {
       errored = true
       diag.stage = 'error'
       diag.error = error instanceof Error ? `${error.message}\n${(error.stack ?? '').slice(0, 600)}` : String(error)
-      await writeDebug(diag)
+      await debugWrite(diag)
       log(ctx, 'warn', `sync failed: ${error instanceof Error ? error.message : String(error)}`)
     } finally {
       lastDone = Date.now()
