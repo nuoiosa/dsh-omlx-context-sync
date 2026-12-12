@@ -1,5 +1,17 @@
 # Changelog
 
+## v1.1.1 — 2026-12-12
+
+- Code-hygiene refactor: the check loop is split into three focused pieces —
+  `resolveTarget` (locate the profile row and provider), `computeChanges`
+  (pure diff between configured models and the server listing), and
+  `applyWindowChanges` (write through `edit()`). No behavior change.
+- The entry-replacement retry no longer depends on DSH error wording: any
+  `edit()` failure now retries once with a re-fetched row, since the change
+  callback re-derives from disk and is idempotent.
+- Skip and backoff windows are now config: `skipWindowMs` (default 2000) and
+  `errorBackoffMs` (default 5000) replace the previous hard-coded values.
+
 ## v1.1.0 — 2026-12-08
 
 - Diagnostics are now opt-in: new `debug` config field (default `false`)

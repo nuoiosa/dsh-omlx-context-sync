@@ -44,6 +44,8 @@ and overflow detection use the real window.
 | `requestTimeoutMs` | `2000` | Listing request timeout |
 | `minContextWindow` | `1024` | Reported `max_model_len` below this is ignored |
 | `maxContextWindow` | `8000000` | Reported `max_model_len` above this is ignored |
+| `skipWindowMs` | `2000` | Skip a re-check within this many ms after a successful check |
+| `errorBackoffMs` | `5000` | Longer backoff window after a failed check |
 | `debug` | `false` | Write per-check diagnostics to `/tmp/omlx-context-sync-debug.json` |
 
 ### Install
@@ -108,6 +110,8 @@ oMLX сообщает о ёмкости каждой модели как `max_mo
 | `requestTimeoutMs` | `2000` | Таймаут запроса списка моделей |
 | `minContextWindow` | `1024` | Сообщённый `max_model_len` меньше этого — игнорируется |
 | `maxContextWindow` | `8000000` | Сообщённый `max_model_len` больше этого — игнорируется |
+| `skipWindowMs` | `2000` | Пропускать повторную проверку в течение этого числа мс после успешной |
+| `errorBackoffMs` | `5000` | Удлинённое окно отката после неудачной проверки |
 | `debug` | `false` | Писать диагностику каждой проверки в `/tmp/omlx-context-sync-debug.json` |
 
 ### Установка

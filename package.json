@@ -1,6 +1,6 @@
 {
   "name": "@local/omlx-context-sync",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "type": "module",
   "description": "Keeps configured oMLX model context windows aligned with the local oMLX server listing.",
   "keywords": [

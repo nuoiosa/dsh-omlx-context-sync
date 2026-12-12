@@ -41,7 +41,7 @@ This bundle's `cordis.patch.yml` inserts one row:
 
 The row's `config` reaches `apply(ctx, config)` verbatim.
 
-## Plugin design (v6)
+## Plugin design (v7)
 
 - **Triggers, not polling.** Two Cordis waterfall hooks:
   - `agent/pre-step` — fires before a step's call is prepared, so the request
@@ -50,8 +50,8 @@ The row's `config` reaches `apply(ctx, config)` verbatim.
   - `llm/stream` — catch-all for oMLX calls outside agent steps (e.g.
     compaction). Registered with `{ global: true }` so the context filter
     cannot exclude it.
-  Both share one in-flight check and skip when a check completed <2s ago
-  (<5s after an error).
+  Both share one in-flight check and skip when a check completed within
+  `skipWindowMs` (<2s default; `errorBackoffMs`, <5s, after an error).
 - **Detection reads disk, not memory.** `configEditor.configuration()`
   re-reads the profile directory and returns each addressable row's own patch
   config as `override`. The Loader's in-memory `entry.options.config` can be
@@ -62,9 +62,11 @@ The row's `config` reaches `apply(ctx, config)` verbatim.
   receives fresh `current`; derive the new config inside it (never outside).
 - **Entry-replacement retry.** If a concurrent disk edit lands between
   fetching the row and `edit()`, the internal reconcile can replace entry
-  objects and `edit()` throws (`no longer available` / `changed during
-  reload` / `no longer active`). Re-fetch via `configuration()` and retry
-  once.
+  objects and `edit()` throws. The change callback re-derives everything from
+  the freshly reconciled `current`, so it is idempotent: on **any** `edit()`
+  failure, re-fetch the row via `configuration()` and retry once. A persistent
+  error simply throws again — the outcome is unchanged, only one extra attempt.
+  (Earlier versions matched specific DSH error wording; that coupling is gone.)
 - **Never break the request.** Every check runs inside try/catch; failures
   log a warning and the request proceeds with the current value.
 - **Opt-in diagnostics.** `debug: false` by default; with `debug: true` every
