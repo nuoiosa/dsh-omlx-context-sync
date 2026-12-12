@@ -5,8 +5,9 @@ Everything published around this plugin. Update on each new placement.
 ## Repository and install
 
 - Repo: https://github.com/nuoiosa/dsh-omlx-context-sync
-- Release tag: `v1.1.0` (https://github.com/nuoiosa/dsh-omlx-context-sync/releases/tag/v1.1.0)
-- Install spec (DSH): `github:nuoiosa/dsh-omlx-context-sync`
+- Release tags: `v1.2.0` (https://github.com/nuoiosa/dsh-omlx-context-sync/releases/tag/v1.2.0), `v1.1.1`, `v1.1.0`
+- npm: https://www.npmjs.com/package/@nuoiosa/dsh-omlx-context-sync
+- Install spec (DSH): `github:nuoiosa/dsh-omlx-context-sync` or `@nuoiosa/dsh-omlx-context-sync`
 - Profile: https://github.com/nuoiosa (profile README: https://github.com/nuoiosa/nuoiosa)
 
 ## Published backlinks
