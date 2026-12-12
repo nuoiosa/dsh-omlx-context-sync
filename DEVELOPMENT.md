@@ -19,6 +19,7 @@ daemon) and fixes the profile config through the official config-editor API.
 | `package.json` | Package manifest; `dsh.bundle.patch` points at the patch file |
 | `README.md` | User-facing behavior/config/limitations |
 | `CHANGELOG.md` | Release history |
+| `LINKS.md` | Index of every published link (backlinks, catalog PRs, discussions) |
 | `locale/en.json`, `locale/ru.json` | Display names + `meta.detail` |
 | `icon.svg` | Plugin icon |
 | `docs/DETAIL.md`, `docs/preview.svg` | Discover detail page (single feature image) |
