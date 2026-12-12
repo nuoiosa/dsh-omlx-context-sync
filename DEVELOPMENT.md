@@ -65,7 +65,9 @@ list available rows) — read the session log first.
 
 ## Publishing
 
-Published at `https://github.com/nuoiosa/dsh-omlx-context-sync`; install via
-git spec `github:nuoiosa/dsh-omlx-context-sync`. See `LINKS.md` for the full
-link index. After any rename/re-publish, existing installs must be
-reinstalled (the row references the package name).
+Published at `https://github.com/nuoiosa/dsh-omlx-context-sync` (git spec
+`github:nuoiosa/dsh-omlx-context-sync`) and on npm as
+`@nuoiosa/dsh-omlx-context-sync`. Release flow: bump version + CHANGELOG,
+commit, tag, push, `npm publish`. See `LINKS.md` for the full link index.
+After any rename/re-publish, existing installs must be reinstalled (the row
+references the package name).

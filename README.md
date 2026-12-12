@@ -56,6 +56,7 @@ oMLX provider (key `omlx`). Install the bundle from this repository:
 - GUI: **Settings → Plugins** → install from spec:
   `github:nuoiosa/dsh-omlx-context-sync`
 - Agent: `plugin_manager install_bundle target="github:nuoiosa/dsh-omlx-context-sync"`
+- npm: `plugin_manager install_bundle target="@nuoiosa/dsh-omlx-context-sync"`
 
 Installs with default settings (`providerId: omlx`, `entryId: llm-pi-ai`); to
 use different keys, override the row's config in your profile patch. Config
@@ -122,6 +123,7 @@ oMLX сообщает о ёмкости каждой модели как `max_mo
 - GUI: **Настройки → Плагины** → установка из спека:
   `github:nuoiosa/dsh-omlx-context-sync`
 - Агент: `plugin_manager install_bundle target="github:nuoiosa/dsh-omlx-context-sync"`
+- npm: `plugin_manager install_bundle target="@nuoiosa/dsh-omlx-context-sync"`
 
 Устанавливается с настройками по умолчанию (`providerId: omlx`, `entryId:
 llm-pi-ai`); чтобы использовать другие ключи, переопределите конфиг строки в

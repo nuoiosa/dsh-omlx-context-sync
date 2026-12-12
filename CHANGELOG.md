@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.2.0 — 2026-12-12
+
+- Published to npm as `@nuoiosa/dsh-omlx-context-sync` (package and bundle
+  patch row renamed from `@local/omlx-context-sync`; installs that reference
+  the old name must reinstall).
+- README install sections now include the npm spec next to the git spec.
+
 ## v1.1.1 — 2026-12-12
 
 - Code-hygiene refactor: the check loop is split into three focused pieces —
